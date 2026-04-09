@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ôn Tập Lịch Sử 11 - Quang Thịnh</title>
+    <title>Ôn Tập Lịch Sử 11 - Công Thiện</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,7 +13,7 @@
         }
 
         body {
-            /* Hình nền Violet Evergarden của bạn */
+            /* Hình nền Violet Evergarden */
             background-image: url('bg.jpg');
             background-size: cover;
             background-position: center;
@@ -25,7 +25,6 @@
             color: #fff;
         }
 
-        /* Lớp phủ để làm mờ ảnh nền, giúp chữ dễ đọc hơn */
         .overlay {
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -34,7 +33,6 @@
         }
 
         .container {
-            /* Hiệu ứng kính mờ (Glassmorphism) */
             background: rgba(20, 20, 25, 0.85);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -48,67 +46,67 @@
 
         h1 { margin-bottom: 20px; color: #f39c12; }
         
-        #timer-bar-container {
-            width: 100%;
-            height: 10px;
-            background: #333;
-            border-radius: 5px;
+        /* CSS cho ô nhập tên */
+        #player-name {
+            width: 80%;
+            max-width: 300px;
+            padding: 12px;
             margin-bottom: 20px;
-            overflow: hidden;
-            display: none;
-        }
-
-        #timer-bar {
-            height: 100%;
-            width: 100%;
-            background: #2ecc71;
-            transition: width 1s linear, background-color 0.3s;
-        }
-
-        .question-text {
-            font-size: 1.2rem;
-            margin-bottom: 25px;
-            line-height: 1.5;
-            text-align: left;
-        }
-
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-        }
-
-        .option-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            padding: 15px;
             border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
+            border: 2px solid #f39c12;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+        }
+        #player-name::placeholder { color: #aaa; }
+
+        /* CSS cho bảng thống kê */
+        .stats-box {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px auto;
             text-align: left;
+            width: 80%;
+            max-width: 400px;
+            line-height: 1.8;
+            font-size: 1.1rem;
         }
 
+        /* CSS cho bảng xếp hạng */
+        .leaderboard {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #f39c12;
+        }
+        .leaderboard h3 { color: #2ecc71; margin-bottom: 15px; }
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+            padding: 8px 0;
+            font-size: 1.05rem;
+        }
+        .lb-item:last-child { border-bottom: none; }
+
+        #timer-bar-container {
+            width: 100%; height: 10px; background: #333;
+            border-radius: 5px; margin-bottom: 20px; overflow: hidden; display: none;
+        }
+        #timer-bar { height: 100%; width: 100%; background: #2ecc71; transition: width 1s linear, background-color 0.3s; }
+        .question-text { font-size: 1.2rem; margin-bottom: 25px; line-height: 1.5; text-align: left; }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .option-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; padding: 15px; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; text-align: left; }
         .option-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
         .option-btn.correct { background: rgba(46, 204, 113, 0.6) !important; border-color: #2ecc71; }
         .option-btn.wrong { background: rgba(231, 76, 60, 0.6) !important; border-color: #e74c3c; }
         .option-btn:disabled { cursor: not-allowed; transform: none; }
-
-        .btn {
-            background: #f39c12;
-            color: #fff;
-            border: none;
-            padding: 12px 30px;
-            font-size: 1.1rem;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 20px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
+        .btn { background: #f39c12; color: #fff; border: none; padding: 12px 30px; font-size: 1.1rem; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; transition: 0.3s; }
         .btn:hover { background: #d68910; }
-
         .hidden { display: none !important; }
         .stats { display: flex; justify-content: space-between; margin-bottom: 15px; color: #bbb; font-size: 0.9rem; }
     </style>
@@ -118,7 +116,9 @@
     <div class="container">
         <div id="start-screen">
             <h1>Chiến Dịch Lịch Sử 11</h1>
-            <p style="margin-bottom: 20px; line-height: 1.6;">Tổng cộng: 61 câu hỏi.<br>Thời gian mỗi câu: 30 giây.<br>Cố gắng hết sức nhé!</p>
+            <p style="margin-bottom: 20px; line-height: 1.6;">Tổng cộng: 61 câu hỏi.<br>Thời gian mỗi câu: 30 giây.<br></p>
+            <input type="text" id="player-name" placeholder="Nhập tên của bạn...">
+            <br>
             <button class="btn" onclick="startGame()">Bắt Đầu Ngay</button>
         </div>
 
@@ -134,16 +134,24 @@
         </div>
 
         <div id="result-screen" class="hidden">
-            <h1>Hoàn Thành Xuất Sắc!</h1>
-            <p class="question-text" style="text-align: center;" id="final-score"></p>
+            <h1>Báo Cáo Chiến Dịch!</h1>
+            <div id="result-details" class="stats-box">
+                </div>
+            
+            <div class="leaderboard">
+                <h3>🏆 Bảng Xếp Hạng Top 5</h3>
+                <div id="leaderboard-list">
+                    </div>
+            </div>
+
             <button class="btn" onclick="restartGame()">Chơi Lại Từ Đầu</button>
         </div>
     </div>
 
     <script>
-        // Dữ liệu 61 câu hỏi được nén gọn
+        // --- BẠN HÃY COPY TOÀN BỘ 61 CÂU HỎI TỪ FILE CŨ DÁN VÀO ĐÂY NHÉ ---
         const quizData = [
-            // BÀI 11
+       // BÀI 11
             { q: "Cuộc cải cách hành chính lớn nhất của vương triều Nguyễn được tiến hành dưới thời vua", a: ["Gia Long.", "Minh Mạng.", "Tự Đức.", "Thiệu Trị."], c: 1 },
             { q: "Cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) được thực hiện trong bối cảnh lịch sử nào sau đây?", a: ["Chế độ quân chủ chuyên chế đang trong thời kì thịnh trị.", "Phương thức sản xuất tư bản chủ nghĩa phát triển mạnh", "Bộ máy chính quyền nhà nước chưa hoàn thiện, đồng bộ", "Đất nước đứng trước nguy cơ xâm lược từ nhà Thanh"], c: 2 },
             { q: "Cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) nhằm thực hiện một trong những mục đích nào sau đây?", a: ["Tập trung quyền lực vào tay vua", "Thúc đẩy kinh tế tư bản chủ nghĩa", "Ngăn ngừa nguy cơ giặc ngoại xâm", "Khôi phục nền giáo dục Nho học"], c: 0 },
@@ -208,20 +216,21 @@
             { q: "Đặc điểm chung về vị trí địa lý của quần đảo Hoàng Sa và Trường Sa là", a: ["gần với khu vực đất liền Việt Nam nhất", "nằm ở vị trí trung tâm của Biển Đông", "đều thuộc khu vực miền Bắc Việt Nam", "đều thuộc khu vực miền Nam Việt Nam"], c: 1 },
             { q: "Cả hai quần đảo Hoàng Sa và Trường Sa đều tạo thuận lợi để Việt Nam phát triển ngành kinh tế nào sau đây?", a: ["nông nghiệp lúa nước", "lâm nghiệp", "công nghiệp chế tạo", "khai thác hải sản"], c: 3 }
         ];
+        // -----------------------------------------------------------------
 
         let currentQuestionIndex = 0;
         let score = 0;
         let timeLeft = 30;
         let timerInterval;
-        let audioCtx;
+        let playerName = "";
 
-      // Tạo âm thanh (Sử dụng file mp3 tùy ý của Công Thiện)
+        // Âm thanh của Công Thiện
         const soundCorrect = new Audio('dung.mp3');
         const soundWrong = new Audio('sai.mp3');
 
         function playSound(isCorrect) {
             if (isCorrect) {
-                soundCorrect.currentTime = 0; // Tua lại từ đầu để phát ngay lập tức nếu bấm nhanh
+                soundCorrect.currentTime = 0;
                 soundCorrect.play();
             } else {
                 soundWrong.currentTime = 0;
@@ -231,10 +240,18 @@
 
         // Logic Game
         function startGame() {
-            // Xáo trộn ngẫu nhiên thứ tự câu hỏi
+            // Kiểm tra xem đã nhập tên chưa
+            const nameInput = document.getElementById('player-name').value.trim();
+            if (!nameInput) {
+                alert("Bạn phải nhập tên trước khi ra trận nhé!");
+                return;
+            }
+            playerName = nameInput;
+
             quizData.sort(() => Math.random() - 0.5);
             currentQuestionIndex = 0;
             score = 0;
+            
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
@@ -325,14 +342,61 @@
             }
         }
 
+        // Hiện kết quả và tính toán thống kê
         function showResult() {
             document.getElementById('quiz-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
-            document.getElementById('final-score').innerText = `Bạn đã đạt ${score} / ${quizData.length} điểm!`;
+
+            const totalQuestions = quizData.length;
+            const wrongAnswers = totalQuestions - score;
+            const accuracy = ((score / totalQuestions) * 100).toFixed(1); // Làm tròn 1 chữ số thập phân
+
+            // Cập nhật bảng thống kê chi tiết
+            document.getElementById('result-details').innerHTML = `
+                👤 <strong>Thí sinh:</strong> ${playerName} <br>
+                ✅ <strong>Số câu đúng:</strong> ${score} <br>
+                ❌ <strong>Số câu sai:</strong> ${wrongAnswers} <br>
+                🎯 <strong>Tỉ lệ chính xác:</strong> ${accuracy}%
+            `;
+
+            // Lưu điểm và hiển thị Bảng Xếp Hạng
+            saveAndRenderLeaderboard(playerName, score);
+        }
+
+        function saveAndRenderLeaderboard(name, playerScore) {
+            // Lấy dữ liệu cũ từ Local Storage (Nếu chưa có thì tạo mảng rỗng)
+            let leaderboard = JSON.parse(localStorage.getItem('lichsu_leaderboard')) || [];
+            
+            // Thêm lượt chơi mới vào
+            leaderboard.push({ name: name, score: playerScore });
+            
+            // Sắp xếp lại từ cao xuống thấp
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            // Chỉ giữ lại Top 5 người cao điểm nhất
+            leaderboard = leaderboard.slice(0, 5);
+            
+            // Lưu ngược lại vào máy tính
+            localStorage.setItem('lichsu_leaderboard', JSON.stringify(leaderboard));
+
+            // Hiển thị ra màn hình
+            const lbList = document.getElementById('leaderboard-list');
+            lbList.innerHTML = "";
+            leaderboard.forEach((entry, index) => {
+                let rankIcon = (index === 0) ? '🥇' : (index === 1) ? '🥈' : (index === 2) ? '🥉' : `${index + 1}.`;
+                lbList.innerHTML += `
+                    <div class="lb-item">
+                        <span>${rankIcon} <strong>${entry.name}</strong></span>
+                        <span>${entry.score} điểm</span>
+                    </div>
+                `;
+            });
         }
 
         function restartGame() {
-            startGame();
+            // Hiện lại màn hình bắt đầu để nhập tên người mới (hoặc giữ tên cũ)
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
         }
     </script>
 </body>

@@ -13,7 +13,7 @@
         }
 
         body {
-            /* Hình nền Violet Evergarden */
+            /* Hình nền Violet Evergarden của Công Thiện */
             background-image: url('bg.jpg');
             background-size: cover;
             background-position: center;
@@ -28,25 +28,27 @@
         .overlay {
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.5);
             z-index: -1;
         }
 
         .container {
             background: rgba(20, 20, 25, 0.85);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 15px;
             padding: 30px;
             width: 90%;
             max-width: 800px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
             text-align: center;
+            max-height: 95vh;
+            overflow-y: auto;
         }
 
         h1 { margin-bottom: 20px; color: #f39c12; }
         
-        /* CSS cho ô nhập tên */
+        /* CSS Ô nhập tên */
         #player-name {
             width: 80%;
             max-width: 300px;
@@ -62,7 +64,7 @@
         }
         #player-name::placeholder { color: #aaa; }
 
-        /* CSS cho bảng thống kê */
+        /* CSS Bảng thống kê */
         .stats-box {
             background: rgba(255,255,255,0.1);
             padding: 15px;
@@ -73,9 +75,10 @@
             max-width: 400px;
             line-height: 1.8;
             font-size: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        /* CSS cho bảng xếp hạng */
+        /* CSS Bảng xếp hạng */
         .leaderboard {
             margin-top: 25px;
             background: rgba(0,0,0,0.6);
@@ -88,15 +91,13 @@
             display: flex;
             justify-content: space-between;
             border-bottom: 1px dashed rgba(255,255,255,0.2);
-            padding: 8px 0;
-            font-size: 1.05rem;
+            padding: 10px 0;
+            font-size: 1.1rem;
         }
         .lb-item:last-child { border-bottom: none; }
+        .lb-item strong { color: #f1c40f; }
 
-        #timer-bar-container {
-            width: 100%; height: 10px; background: #333;
-            border-radius: 5px; margin-bottom: 20px; overflow: hidden; display: none;
-        }
+        #timer-bar-container { width: 100%; height: 10px; background: #333; border-radius: 5px; margin-bottom: 20px; overflow: hidden; display: none; }
         #timer-bar { height: 100%; width: 100%; background: #2ecc71; transition: width 1s linear, background-color 0.3s; }
         .question-text { font-size: 1.2rem; margin-bottom: 25px; line-height: 1.5; text-align: left; }
         .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
@@ -105,10 +106,19 @@
         .option-btn.correct { background: rgba(46, 204, 113, 0.6) !important; border-color: #2ecc71; }
         .option-btn.wrong { background: rgba(231, 76, 60, 0.6) !important; border-color: #e74c3c; }
         .option-btn:disabled { cursor: not-allowed; transform: none; }
-        .btn { background: #f39c12; color: #fff; border: none; padding: 12px 30px; font-size: 1.1rem; border-radius: 5px; cursor: pointer; margin-top: 20px; font-weight: bold; transition: 0.3s; }
+        
+        .btn { background: #f39c12; color: #fff; border: none; padding: 12px 25px; font-size: 1.1rem; border-radius: 5px; cursor: pointer; margin: 10px 5px; font-weight: bold; transition: 0.3s; }
         .btn:hover { background: #d68910; }
+        .btn-blue { background: #3498db; }
+        .btn-blue:hover { background: #2980b9; }
+
         .hidden { display: none !important; }
-        .stats { display: flex; justify-content: space-between; margin-bottom: 15px; color: #bbb; font-size: 0.9rem; }
+        .stats { display: flex; justify-content: space-between; margin-bottom: 15px; color: #bbb; font-size: 1rem; font-weight: bold; }
+        
+        /* Tùy chỉnh thanh cuộn cho màn hình nhỏ */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #f39c12; border-radius: 10px; }
     </style>
 </head>
 <body>
@@ -116,10 +126,24 @@
     <div class="container">
         <div id="start-screen">
             <h1>Chiến Dịch Lịch Sử 11</h1>
-            <p style="margin-bottom: 20px; line-height: 1.6;">Tổng cộng: 61 câu hỏi.<br>Thời gian mỗi câu: 30 giây.<br></p>
+            <p style="margin-bottom: 20px; line-height: 1.6; color: #ddd;">
+                Tổng cộng: 61 câu hỏi.<br>
+                Thời gian mỗi câu: 30 giây.<br>
+                <em>Mẹo: Trả lời càng nhanh, điểm thưởng thời gian càng cao!</em>
+            </p>
             <input type="text" id="player-name" placeholder="Nhập tên của bạn...">
             <br>
             <button class="btn" onclick="startGame()">Bắt Đầu Ngay</button>
+            <button class="btn btn-blue" onclick="viewLeaderboard()">Xem Xếp Hạng</button>
+        </div>
+
+        <div id="leaderboard-only-screen" class="hidden">
+            <h1>🏆 Bảng Xếp Hạng Top 5</h1>
+            <div class="leaderboard" style="margin-bottom: 20px;">
+                <div id="leaderboard-only-list">
+                    </div>
+            </div>
+            <button class="btn" onclick="backToStart()">Quay Lại Sảnh</button>
         </div>
 
         <div id="quiz-screen" class="hidden">
@@ -149,9 +173,9 @@
     </div>
 
     <script>
-        // --- BẠN HÃY COPY TOÀN BỘ 61 CÂU HỎI TỪ FILE CŨ DÁN VÀO ĐÂY NHÉ ---
+        // --- BỘ DỮ LIỆU ĐẦY ĐỦ 61 CÂU HỎI LỊCH SỬ 11 ---
         const quizData = [
-       // BÀI 11
+            // BÀI 11
             { q: "Cuộc cải cách hành chính lớn nhất của vương triều Nguyễn được tiến hành dưới thời vua", a: ["Gia Long.", "Minh Mạng.", "Tự Đức.", "Thiệu Trị."], c: 1 },
             { q: "Cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) được thực hiện trong bối cảnh lịch sử nào sau đây?", a: ["Chế độ quân chủ chuyên chế đang trong thời kì thịnh trị.", "Phương thức sản xuất tư bản chủ nghĩa phát triển mạnh", "Bộ máy chính quyền nhà nước chưa hoàn thiện, đồng bộ", "Đất nước đứng trước nguy cơ xâm lược từ nhà Thanh"], c: 2 },
             { q: "Cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) nhằm thực hiện một trong những mục đích nào sau đây?", a: ["Tập trung quyền lực vào tay vua", "Thúc đẩy kinh tế tư bản chủ nghĩa", "Ngăn ngừa nguy cơ giặc ngoại xâm", "Khôi phục nền giáo dục Nho học"], c: 0 },
@@ -175,51 +199,52 @@
             { q: "Cuộc cải cách hành chính của vua Minh Mạng được thực hiện trên cơ sở học tập chủ yếu mô hình của vương triều nào sau đây ở Trung Quốc?", a: ["Nhà Nguyên", "Nhà Thanh", "Nhà Tống", "Nhà Đường"], c: 1 },
             { q: "Một trong những hạn chế trong cải cách của vua Minh Mạng nửa đầu thế kỉ XIX là", a: ["cải cách nặng về củng cố vương triều, ít chú ý đến cải thiện dân sinh", "cải cách làm tăng thêm tình trạng cát cứ, phân quyền ở các địa phương", "sự giám sát, ràng buộc lẫn nhau giữa các cơ quan, chức quan mờ nhạt", "bộ máy nhà nước cồng kềnh, hoạt động kém hiệu quả hơn thời kì trước"], c: 0 },
             { q: "Dưới thời Minh Mạng, triều đình tăng cường quyền kiểm soát đối với vùng dân tộc thiểu số thông qua việc", a: ["thiết lập chế độ thổ quan", "bãi bỏ quyền thế tập của tù trưởng.", "gả công chúa cho các tù trưởng", "bỏ lưu quan (quan lại người Kinh)"], c: 1 },
-            { q: "Cuộc cải cách của vua Minh Mạng nửa đầu thế kỉ XIX đã đưa đến", a: ["sự phát triển thịnh trị đạt đến đỉnh cao", "sự xác lập của mô hình quản lý nhà nước hoàn toàn độc đáo", "sự xác lập của nền quân chủ chuyên chế trung ương tập quyền cao độ mang tính quan liêu.", "sự xác lập của nền quân chủ chuyên chế trung ương tập quyền cao độ mang tính quý tộc."], c: 2 },
+            { q: "Cuộc cải cách của vua Minh Mạng nửa đầu thế kỉ XIX đã đưa đến", a: ["sự phát triển thịnh trị đạt đến đỉnh cao trong lịch sử của chế độ quân chủ Việt Nam", "sự xác lập của mô hình quản lý nhà nước hoàn toàn độc đáo so với thế giới lúc bấy giờ", "sự xác lập của nền quân chủ chuyên chế trung ương tập quyền cao độ mang tính quan liêu.", "sự xác lập của nền quân chủ chuyên chế trung ương tập quyền cao độ mang tính quý tộc."], c: 2 },
             { q: "Trong cải cách của vua Minh Mạng, cơ quan tư vấn tối cao cho nhà vua về những vấn đề quân sự quan trọng được gọi là", a: ["Hàn lâm viện.", "Cơ mật viện.", "Nội các.", "Đô sát viện."], c: 1 },
             { q: "Một trong những tác dụng tích cực của cải cách hành chính thời vua Minh Mạng là góp phần", a: ["tạo điều kiện phát triển kinh tế theo hướng tư bản", "hạn chế sự tham nhũng và lộng hành của quan lại.", "khích lệ người dân tích cực thi cử và ra làm quan.", "phát triển nền văn hóa mang đậm bản sắc dân tộc."], c: 1 },
-            { q: "Vua Minh Mạng cải cách hệ thống chính trị không nhằm mục tiêu nào dưới đây?", a: ["Nâng cao năng lực hệ thống quan chức ở trung ương.", "Thống nhất đất nước, xác lập chủ quyền lãnh thổ.", "Thiết lập nên nhà nước quân chủ phong kiến tập quyền.", "Hạn chế tối đa quyền tự trị của làng xã, địa phương."], c: 3 },
-            { q: "Cuộc cải cách của vua Minh Mạng và Lê Thánh Tông có điểm khác biệt nào sau đây?", a: ["Thành lập lục Bộ để giúp việc cho nhà vua.", "Tăng cường quyền lực tuyệt đối của nhà vua.", "Củng cố chế độ quân chủ chuyên chế tập quyền.", "Chia cả nước thành 30 tỉnh và phủ Thừa Thiên."], c: 3 },
-            { q: "Nội dung nào sau đây phản ánh đúng điểm giống nhau trong cải cách của Hồ Quý Ly và vua Minh Mạng?", a: ["Được tiến hành khi đất nước đang lâm vào khủng hoảng.", "Cải cách nhằm tăng cường quyền lực vua và hiệu quả bộ máy.", "Cải cách nhằm hướng đến cải thiện dân sinh.", "Cải cách nặng về mô phỏng, ít sáng tạo."], c: 1 },
-            { q: "Một trong những cơ quan chủ chốt của triều đình trung ương được thành lập từ thời vua Minh Mạng là", a: ["Đô sát viện.", "Quốc tử giám.", "Hồng lô tự.", "Thông chính ty."], c: 0 },
-            { q: "Một trong những đặc điểm cuộc cải cách của vua Minh Mạng là", a: ["mang tính cưỡng bức, nặng về mô phỏng", "chủ yếu diễn ra trên lĩnh vực chính trị, hành chính", "ảnh hưởng trực tiếp đến khối đại đoàn kết dân tộc", "không tạo điều kiện cho sự phát triển kinh tế"], c: 1 },
+            { q: "Vua Minh Mạng cải cách hệ thống chính trị - hành chính chặt chẽ, gọn nhẹ từ trung ương đến địa phương không nhằm mục tiêu nào dưới đây?", a: ["Nâng cao năng lực hệ thống quan chức ở trung ương.", "Thống nhất đất nước, xác lập chủ quyền lãnh thổ.", "Thiết lập nên nhà nước quân chủ phong kiến tập quyền.", "Hạn chế tối đa quyền tự trị của làng xã, địa phương."], c: 3 },
+            { q: "Cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) và cuộc cải cách của vua Lê Thánh Tông (thế kỉ XV) có điểm khác biệt nào sau đây?", a: ["Thành lập lục Bộ để giúp việc cho nhà vua.", "Tăng cường quyền lực tuyệt đối của nhà vua.", "Củng cố chế độ quân chủ chuyên chế tập quyền.", "Chia cả nước thành 30 tỉnh và phủ Thừa Thiên."], c: 3 },
+            { q: "Nội dung nào sau đây phản ánh đúng điểm giống nhau trong cải cách của Hồ Quý Ly (thế kỉ XV) và vua Minh Mạng (nửa đầu thế kỉ XIX)?", a: ["Được tiến hành khi đất nước đang lâm vào tình trang khủng hoảng trầm trọng.", "Cải cách nhằm tăng cường quyền lực của vua và hiệu quả của bộ máy nhà nước", "Cải cách nhằm hướng đến cải thiện dân sinh, phát triển kinh tế - xã hội đất nước", "Cải cách nặng về mô phỏng, dập khuôn bên ngoài mà ít có sự sáng tạo, cải biến"], c: 1 },
+            { q: "Một trong những cơ quan chủ chốt của triều đình phong kiến trung ương được thành lập từ thời vua Minh Mạng là", a: ["Đô sát viện.", "Quốc tử giám.", "Hồng lô tự.", "Thông chính ty."], c: 0 },
+            { q: "Một trong những đặc điểm cuộc cải cách của vua Minh Mạng (nửa đầu thế kỉ XIX) là", a: ["mang tính cưỡng bức, nặng về mô phỏng bên ngoài", "chủ yếu diễn ra trên lĩnh vực chính trị, hành chính", "ảnh hưởng trực tiếp đến khối đại đoàn kết dân tộc", "không tạo điều kiện cho sự phát triển kinh tế đất nước"], c: 1 },
             
             // BÀI 12
             { q: "Biển Đông là vùng biển thuộc", a: ["Ấn Độ Dương.", "Thái Bình Dương.", "Đại Tây Dương.", "Địa Trung Hải."], c: 1 },
             { q: "Về vị trí địa lý, biển Đông được coi là cầu nối giữa Thái Bình Dương và", a: ["Bắc Băng Dương.", "Ấn Độ Dương.", "Đại Tây Dương.", "Địa Trung Hải."], c: 1 },
             { q: "Biển Đông là vùng biển chung của 9 quốc gia ở châu Á, trong đó có", a: ["Trung Quốc", "Lào", "Ấn Độ", "Nhật Bản"], c: 0 },
-            { q: "Phía tây nam của biển Đông nối với biển An-đa-man của Ấn Độ Dương thông qua eo biển", a: ["La-li-man-tan", "Ma-lắc-ca", "Lu-dông", "Đài Loan"], c: 1 },
+            { q: "Phía tây nam của biển Đông nối với biển An – đa – man của Ấn Độ Dương thông qua eo biển", a: ["La – li – man – tan", "Ma – lắc – ca", "Lu – dông", "Đài Loan"], c: 1 },
             { q: "Tuyến đường vận tải quốc tế qua Biển Đông được coi là nhộn nhịp thứ 2 trên thế giới chỉ sau biển", a: ["Địa Trung Hải", "Hoa Đông.", "Caribê.", "Gia - va."], c: 0 },
             { q: "Eo biển Ma-lắc-ca là điểm điều tiết giao thông quan trọng bậc nhất ở châu lục nào sau đây?", a: ["Châu Âu.", "Châu Mĩ.", "Châu Phi.", "Châu Á."], c: 3 },
             { q: "Biển Đông là một trong những biển lớn và là đường vận chuyển huyết mạch của khu vực", a: ["châu Á - Thái Bình Dương.", "Bắc Mĩ và eo biển Đan Mạch.", "châu Âu và mũi Hảo Vọng.", "châu Phi và châu Nam Cực."], c: 0 },
             { q: "Biển Đông có ảnh hưởng trực tiếp tới cuộc sống của người dân ở một số nước thuộc khu vực nào sau đây?", a: ["Châu Phi.", "Châu Mĩ.", "Châu Âu.", "Châu Á"], c: 3 },
-            { q: "Biển Đông là vùng biển chung của 9 quốc gia ở châu Á, trong đó có", a: ["Ma-lai-xi-a", "Mĩ", "Liên bang Nga", "Mi-an-ma"], c: 0 },
+            { q: "Biển Đông là vùng biển chung của 9 quốc gia ở châu Á, trong đó có", a: ["Ma – lai – xi - a", "Mĩ", "Liên bang Nga", "Mi – an - ma"], c: 0 },
             { q: "Các cảng biển lớn trên Biển Đông có vai trò nào sau đây?", a: ["Điểm trung chuyển của tàu thuyền.", "Nơi khai thác và chế biến dầu khí.", "Điểm tập trung phát triển du lịch.", "Nơi giải quyết các vấn đề xã hội."], c: 0 },
-            { q: "Eo biển Ma-lắc-ca kết nối In-đô-nê-xi-a, Trung Quốc và nước đông dân nào sau đây?", a: ["Ai Cập", "Liên bang Nga", "Ấn Độ", "Mông Cổ"], c: 2 },
+            { q: "Eo biển Ma – lắc – ca là điểm điều tiết giao thông đường biển quan trọng, kết nối nhiều nước châu Á, trong đó có 3 nước đông dân của thế giới là In – đô – nê – xi – a, Trung Quốc và", a: ["Ai Cập", "Liên bang Nga", "Ấn Độ", "Mông Cổ"], c: 2 },
             { q: "Vùng biển nào sau đây là tuyến đường di chuyển ngắn nhất nối Thái Bình Dương và Ấn Độ Dương?", a: ["Biển Địa Trung Hải.", "Biển Đông.", "Biển Đỏ.", "Biển Đen."], c: 1 },
             { q: "Trong lịch sử, Biển Đông được coi là tuyến đường thiết yếu trong giao thông, giao thương, di cư,…giữa", a: ["Trung Quốc và Nhật Bản", "Trung Quốc và Đông Á", "Ấn Độ và Nam Á", "Ấn Độ và Trung Quốc"], c: 3 },
-            { q: "Các quốc gia ở khu vực nào sau đây có nền kinh tế gắn trực tiếp với Biển Đông?", a: ["Đông Bắc Á và Tây Âu", "Đông Bắc Á và Đông Nam Á", "Đông Nam Á và Nam Á", "Nam Á và Tây Á"], c: 1 },
+            { q: "Các quốc gia ở khu vực nào sau đây có nền kinh tế gắn trực tiếp với con đường thương mại, hệ thống cảng biển và tài nguyên trên Biển Đông?", a: ["Đông Bắc Á và Tây Âu", "Đông Bắc Á và Đông Nam Á", "Đông Nam Á và Nam Á", "Nam Á và Tây Á"], c: 1 },
             { q: "Ở Biển Đông, nguồn tài nguyên thiên nhiên nào sau đây có trữ lượng vào loại lớn nhất thế giới?", a: ["Muối biển.", "Băng cháy.", "Dầu khí.", "Quặng sắt."], c: 1 },
-            { q: "Nội dung nào sau đây phản ánh đúng sự phong phú về nguồn tài nguyên thiên nhiên của Biển Đông?", a: ["Biển Đông là điểm điều tiết giao thông", "Biển Đông có hàng trăm loài sinh vật động/thực vật", "Biển Đông là địa bàn cạnh tranh ảnh hưởng", "Biển Đông là nơi tập trung các mô hình đa dạng"], c: 1 },
-            { q: "Nội dung nào sau đây không phản ánh đúng vai trò quan trọng của Biển Đông về mặt kinh tế?", a: ["Nơi diễn ra quá trình giao thoa của nhiều nền văn hóa", "Tuyến đường vận tải hàng hải nhộn nhịp", "Các nước ASEAN hưởng lợi trực tiếp về kinh tế", "Hoạt động khai thác hải sản và dầu khí sôi động"], c: 0 },
-            { q: "Ngành kinh tế nào sau đây được đẩy mạnh nhờ hệ sinh vật đa dạng và cảnh quan thiên nhiên tươi đẹp?", a: ["Du lịch biển.", "Nuôi trồng thủy, hải sản.", "Khai thác khoáng sản.", "Đánh bắt cá."], c: 0 },
-            { q: "Nội dung nào sau đây thể hiện tầm quan trọng chiến lược của Biển Đông?", a: ["Là tuyến hàng hải quốc tế nhộn nhịp nhất", "Là tuyến hàng hải nối TBD với Bắc Băng Dương", "Có nguồi tài nguyên thiên nhiên biển phong phú.", "Là tuyến giao thông hàng hải duy nhất"], c: 2 },
-            { q: "Nguồn tài nguyên khoáng sản đa dạng trên biển Đông là điều kiện thuận lợi để các nước", a: ["kiểm soát an ninh giao thông.", "xây dựng cơ sở quân sự.", "phát triển hoạt động kinh tế có tầm chiến lược.", "xây dựng các trạm thông tin."], c: 2 },
+            { q: "Nội dung nào sau đây phản ánh đúng sự phong phú về nguồn tài nguyên thiên nhiên của Biển Đông?", a: ["Biển Đông là điểm điều tiết giao thông đường biển quan trọng nhất châu Á", "Biển Đông có hàng trăm loài sinh vật, bao gồm cả động vật và thực vật", "Biển Đông là địa bàn cạnh tranh ảnh hưởng truyền thống của các nước lớn", "Biển Đông là nơi tập trung các mô hình chính trị, kinh tế xã hội đa dạng"], c: 1 },
+            { q: "Nội dung nào sau đây không phản ánh đúng vai trò quan trọng của Biển Đông về mặt kinh tế?", a: ["Biển Đông là nơi diễn ra quá trình giao thoa của nhiều nền văn hóa lớn", "Biển Đông là tuyến đường vận tải hàng hải nhộn nhịp thứ hai thế giới", "Các nước Đông Nam Á ven biển hưởng lợi trực tiếp về kinh tế từ biển Đông", "Các nước ven biển Đông có hoạt động khai thác hải sản và dầu khí sôi động"], c: 0 },
+            { q: "Ngành kinh tế nào sau đây của Biển Đông được đẩy mạnh nhờ hệ sinh vật đa dạng dưới đáy biển và cảnh quan thiên nhiên tươi đẹp?", a: ["Du lịch biển.", "Nuôi trồng thủy, hải sản.", "Khai thác khoáng sản.", "Đánh bắt cá."], c: 0 },
+            { q: "Nội dung nào sau đây thể hiện tầm quan trọng chiến lược của Biển Đông?", a: ["Là tuyến hàng hải quốc tế nhộn nhịp nhất trên thế giới.", "Là tuyến hàng hải nối Thái Bình Dương với Bắc Băng Dương", "Có nguồi tài nguyên thiên nhiên biển phong phú.", "Là tuyến giao thông hàng hải duy nhất trên biển."], c: 2 },
+            { q: "Nguồn tài nguyên khoáng sản đa dạng trên biển Đông là điều kiện thuận lợi để các nước", a: ["kiểm soát, đảm bảo an ninh giao thông trên biển.", "xây dựng cơ sở hậu cần, kỹ thuật, phục vụ quân sự.", "phát triển hoạt động kinh tế có tầm chiến lược.", "xây dựng các trạm thông tin, trạm dừng chân."], c: 2 },
             { q: "Quần đảo Hoàng Sa và quần đảo Trường Sa thuộc chủ quyền của quốc gia nào sau đây?", a: ["Trung Quốc.", "Hàn Quốc.", "Việt Nam.", "Nhật Bản."], c: 2 },
             { q: "Hiện nay, quần đảo Hoàng Sa trực thuộc quyền quản lý hành chính của", a: ["thành phố Đà Nẵng.", "tỉnh Bà Rịa – Vũng Tàu.", "tỉnh Cà Mau.", "tỉnh Khánh Hòa"], c: 0 },
             { q: "Hiện nay, quần đảo Trường Sa trực thuộc quyền quản lí hành chính của", a: ["thành phố Đà Nẵng.", "tỉnh Kiên Giang.", "tỉnh Khánh Hòa.", "tỉnh Nghệ An."], c: 2 },
-            { q: "Nội dung nào sau đây phản ánh đúng tầm quan trọng của Hoàng Sa và Trường Sa về mặt quốc phòng – an ninh?", a: ["Xây dựng các trạm thông tin, dừng chân", "Hình thành tuyến phòng thủ nhiều tầng bảo vệ đất liền.", "Tạo thế mạnh cho dịch vụ hàng hải", "Xây dựng các trung tâm nghiên cứu"], c: 1 },
-            { q: "Nội dung nào sau đây không phản ánh đúng tầm quan trọng của Hoàng Sa và Trường Sa về mặt kinh tế?", a: ["Tạo thế mạnh về dịch vụ hàng hải", "Tạo tuyến phòng thủ nhiều tầng để bảo vệ đất liền", "Tạo thế mạnh để phát triển du lịch", "Tạo thuận lợi để phát triển nuôi trồng thủy sản"], c: 1 },
-            { q: "Tầm quan trọng chiến lược của quần đảo Hoàng Sa và Trường Sa được thể hiện ở nội dung nào sau đây?", a: ["Đây là hai quần đảo duy nhất thuộc Biển Đông", "Đây là hai quần đảo lớn nhất thuộc Biển Đông", "Phục vụ tuyến hàng hải huyết mạch trên Biển Đông", "Là nơi tiếp nhiên liệu duy nhất cho các tàu"], c: 2 },
-            { q: "Đối với Việt Nam, tầm quan trọng chiến lược của Trường Sa và Hoàng Sa được thể hiện ở điểm nào?", a: ["Tuyến đường duy nhất để xuất khẩu nông sản.", "Đảm bảo nguồn an ninh lương thực.", "Có ý nghĩa về chiến lược quốc phòng, an ninh, kinh tế biển.", "Nền tảng duy nhất để phát triển công nghiệp nặng."], c: 2 },
-            { q: "Nội dung nào sau đây phản ánh đúng về tầm quan trọng chiến lược của Biển Đông đối với sự phát triển kinh tế Việt Nam?", a: ["Chỉ thuận lợi để đầu tư và phát triển du lịch.", "Việt Nam có lợi thế và tiềm năng to lớn về tài nguyên biển.", "Là không gian trọng yếu để phát triển văn hóa.", "Là nguồn cung cấp lương thực chủ yếu."], c: 1 },
+            { q: "Nội dung nào sau đây phản ánh đúng tầm quan trọng của quần đảo Hoàng Sa và Trường Sa đối với Việt Nam về mặt quốc phòng – an ninh?", a: ["Xây dựng các trạm thông tin, dừng chân, tiếp nhiên liệu cho các tàu.", "Hình thành tuyến phòng thủ nhiều tầng, từ xa đến gần bảo vệ đất liền.", "Tạo thế mạnh cho dịch vụ hàng hải và đánh bắt hải sản trong khu vực", "Giúp xây dựng các khu bảo tồn, trung tâm nghiên cứu sinh vật biển."], c: 1 },
+            { q: "Nội dung nào sau đây không phản ánh đúng tầm quan trọng của quần đảo Hoàng Sa và Trường Sa đối với Việt Nam về mặt kinh tế?", a: ["Tạo thế mạnh về dịch vụ hàng hải cho nước ta trên Biển Đông", "Tạo tuyến phòng thủ nhiều tầng từ xa đến gần để bảo vệ đất liền", "Tạo thế mạnh để phát triển kinh tế du lịch biển đảo cho nước ta", "Tạo thuận lợi để phát triển ngành nuôi trồng, chế biến thủy sản"], c: 1 },
+            { q: "Tầm quan trọng chiến lược của quần đảo Hoàng Sa và Trường Sa được thể hiện ở nội dung nào sau đây?", a: ["Đây là hai quần đảo duy nhất thuộc khu vực Biển Đông", "Đây là hai quần đảo lớn nhất thuộc khu vực Biển Đông", "Phục vụ tuyến hàng hải huyết mạch trên Biển Đông", "Là nơi tiếp nhiên liệu duy nhất cho các tàu trên biển"], c: 2 },
+            { q: "Đối với Việt Nam, tầm quan trọng chiến lược của quần đảo Trường Sa và quần đảo Hoàng Sa được thể hiện ở điểm nào sau đây?", a: ["Là tuyến đường duy nhất để Việt Nam xuất khẩu hàng nông sản.", "Đảm bảo nguồn an ninh lương thực cho nhân dân Việt Nam.", "Có ý nghĩa về chiến lược quốc phòng, an ninh, kinh tế biển.", "Là nền tảng duy nhất để Việt Nam phát triển công nghiệp nặng."], c: 2 },
+            { q: "Nội dung nào sau đây phản ánh đúng về tầm quan trọng chiến lược của Biển Đông đối với sự phát triển kinh tế Việt Nam?", a: ["Hệ thống đảo, quần đảo trên Biển Đông chỉ thuận lợi để đầu tư và phát triển du lịch.", "Việt Nam được đánh giá là quốc gia có lợi thế và tiềm năng to lớn về tài nguyên biển.", "Vùng biển rộng lớn với nhiều đảo là không gian trọng yếu để phát triển văn hóa.", "Biển đảo là nguồn cung cấp lương thực chủ yếu cho cuộc sống của nhân dân Việt Nam."], c: 1 },
             { q: "Đặc điểm chung về vị trí địa lý của quần đảo Hoàng Sa và Trường Sa là", a: ["gần với khu vực đất liền Việt Nam nhất", "nằm ở vị trí trung tâm của Biển Đông", "đều thuộc khu vực miền Bắc Việt Nam", "đều thuộc khu vực miền Nam Việt Nam"], c: 1 },
             { q: "Cả hai quần đảo Hoàng Sa và Trường Sa đều tạo thuận lợi để Việt Nam phát triển ngành kinh tế nào sau đây?", a: ["nông nghiệp lúa nước", "lâm nghiệp", "công nghiệp chế tạo", "khai thác hải sản"], c: 3 }
         ];
-        // -----------------------------------------------------------------
 
+        // --- KHAI BÁO BIẾN ---
         let currentQuestionIndex = 0;
-        let score = 0;
+        let score = 0;        // Tổng điểm (Tính cả điểm thưởng thời gian)
+        let correctCount = 0; // Đếm số câu trả lời đúng
         let timeLeft = 30;
         let timerInterval;
         let playerName = "";
@@ -238,24 +263,57 @@
             }
         }
 
-        // Logic Game
+        // --- LOGIC GIAO DIỆN SẢNH ---
+        function viewLeaderboard() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('leaderboard-only-screen').classList.remove('hidden');
+            
+            let leaderboard = JSON.parse(localStorage.getItem('lichsu_leaderboard')) || [];
+            const lbList = document.getElementById('leaderboard-only-list');
+            lbList.innerHTML = "";
+            
+            if (leaderboard.length === 0) {
+                lbList.innerHTML = "<p style='padding: 10px; color: #ccc;'>Chưa có ai chơi cả. Hãy là người đầu tiên ghi danh!</p>";
+            } else {
+                leaderboard.forEach((entry, index) => {
+                    let rankIcon = (index === 0) ? '🥇' : (index === 1) ? '🥈' : (index === 2) ? '🥉' : `${index + 1}.`;
+                    lbList.innerHTML += `
+                        <div class="lb-item">
+                            <span>${rankIcon} <strong>${entry.name}</strong></span>
+                            <span style="color: #2ecc71; font-weight: bold;">${entry.score.toLocaleString('vi-VN')} điểm</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function backToStart() {
+            document.getElementById('leaderboard-only-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // --- LOGIC GAME CHÍNH ---
         function startGame() {
-            // Kiểm tra xem đã nhập tên chưa
             const nameInput = document.getElementById('player-name').value.trim();
             if (!nameInput) {
-                alert("Bạn phải nhập tên trước khi ra trận nhé!");
+                alert("Đồng chí phải báo danh (nhập tên) trước khi ra trận nhé!");
                 return;
             }
             playerName = nameInput;
 
+            // Xáo trộn 61 câu hỏi
             quizData.sort(() => Math.random() - 0.5);
+            
+            // Reset toàn bộ chỉ số
             currentQuestionIndex = 0;
             score = 0;
+            correctCount = 0; 
             
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.add('hidden');
             document.getElementById('quiz-screen').classList.remove('hidden');
             document.getElementById('timer-bar-container').style.display = 'block';
+            
             loadQuestion();
         }
 
@@ -263,7 +321,7 @@
             resetState();
             const currentQ = quizData[currentQuestionIndex];
             document.getElementById('question-counter').innerText = `Câu: ${currentQuestionIndex + 1} / ${quizData.length}`;
-            document.getElementById('score-counter').innerText = `Điểm: ${score}`;
+            document.getElementById('score-counter').innerText = `Điểm: ${score.toLocaleString('vi-VN')}`;
             document.getElementById('question-text').innerText = currentQ.q;
 
             const optionsContainer = document.getElementById('options-container');
@@ -315,7 +373,11 @@
             const isCorrect = (selectedIndex === correctIndex);
             playSound(isCorrect);
             
-            if (isCorrect) score++;
+            if (isCorrect) {
+                correctCount++; // Tăng số câu đúng
+                let timeBonus = timeLeft * 10; // Tính điểm thưởng thời gian
+                score += (100 + timeBonus); // Cộng: Điểm gốc + Điểm thời gian
+            }
             disableOptions(selectedIndex, correctIndex);
         }
 
@@ -329,7 +391,7 @@
                     btn.classList.add('wrong');
                 }
             });
-            document.getElementById('score-counter').innerText = `Điểm: ${score}`;
+            document.getElementById('score-counter').innerText = `Điểm: ${score.toLocaleString('vi-VN')}`;
             document.getElementById('next-btn').classList.remove('hidden');
         }
 
@@ -342,21 +404,22 @@
             }
         }
 
-        // Hiện kết quả và tính toán thống kê
+        // --- BÁO CÁO KẾT QUẢ VÀ LƯU ĐIỂM ---
         function showResult() {
             document.getElementById('quiz-screen').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
 
             const totalQuestions = quizData.length;
-            const wrongAnswers = totalQuestions - score;
-            const accuracy = ((score / totalQuestions) * 100).toFixed(1); // Làm tròn 1 chữ số thập phân
+            const wrongAnswers = totalQuestions - correctCount; 
+            const accuracy = ((correctCount / totalQuestions) * 100).toFixed(1);
 
             // Cập nhật bảng thống kê chi tiết
             document.getElementById('result-details').innerHTML = `
-                👤 <strong>Thí sinh:</strong> ${playerName} <br>
-                ✅ <strong>Số câu đúng:</strong> ${score} <br>
+                👤 <strong>Thí sinh:</strong> <span style="color:#f1c40f">${playerName}</span> <br>
+                ✅ <strong>Số câu đúng:</strong> ${correctCount} / ${totalQuestions} <br>
                 ❌ <strong>Số câu sai:</strong> ${wrongAnswers} <br>
-                🎯 <strong>Tỉ lệ chính xác:</strong> ${accuracy}%
+                🎯 <strong>Tỉ lệ chính xác:</strong> ${accuracy}% <br>
+                🔥 <strong>TỔNG ĐIỂM:</strong> <span style="color:#2ecc71; font-size: 1.3rem;">${score.toLocaleString('vi-VN')}</span>
             `;
 
             // Lưu điểm và hiển thị Bảng Xếp Hạng
@@ -364,22 +427,21 @@
         }
 
         function saveAndRenderLeaderboard(name, playerScore) {
-            // Lấy dữ liệu cũ từ Local Storage (Nếu chưa có thì tạo mảng rỗng)
             let leaderboard = JSON.parse(localStorage.getItem('lichsu_leaderboard')) || [];
             
-            // Thêm lượt chơi mới vào
+            // Thêm lượt chơi mới
             leaderboard.push({ name: name, score: playerScore });
             
             // Sắp xếp lại từ cao xuống thấp
             leaderboard.sort((a, b) => b.score - a.score);
             
-            // Chỉ giữ lại Top 5 người cao điểm nhất
+            // Chỉ giữ lại Top 5
             leaderboard = leaderboard.slice(0, 5);
             
             // Lưu ngược lại vào máy tính
             localStorage.setItem('lichsu_leaderboard', JSON.stringify(leaderboard));
 
-            // Hiển thị ra màn hình
+            // Hiển thị ra màn hình Kết quả
             const lbList = document.getElementById('leaderboard-list');
             lbList.innerHTML = "";
             leaderboard.forEach((entry, index) => {
@@ -387,14 +449,13 @@
                 lbList.innerHTML += `
                     <div class="lb-item">
                         <span>${rankIcon} <strong>${entry.name}</strong></span>
-                        <span>${entry.score} điểm</span>
+                        <span style="color: #2ecc71; font-weight: bold;">${entry.score.toLocaleString('vi-VN')} điểm</span>
                     </div>
                 `;
             });
         }
 
         function restartGame() {
-            // Hiện lại màn hình bắt đầu để nhập tên người mới (hoặc giữ tên cũ)
             document.getElementById('result-screen').classList.add('hidden');
             document.getElementById('start-screen').classList.remove('hidden');
         }
